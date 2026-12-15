@@ -70,6 +70,7 @@ import org.schabi.newpipe.extractor.services.youtube.YoutubeJavaScriptPlayerMana
 import org.schabi.newpipe.extractor.services.youtube.YoutubeMetaInfoHelper;
 import org.schabi.newpipe.extractor.services.youtube.YoutubeParsingHelper;
 import org.schabi.newpipe.extractor.services.youtube.YoutubeStreamHelper;
+import org.schabi.newpipe.extractor.services.youtube.YoutubeStreamUrlUtils;
 import org.schabi.newpipe.extractor.services.youtube.linkHandler.YoutubeChannelLinkHandlerFactory;
 import org.schabi.newpipe.extractor.stream.AudioStream;
 import org.schabi.newpipe.extractor.stream.DeliveryMethod;
@@ -1297,6 +1298,14 @@ public class YoutubeStreamExtractor extends StreamExtractor {
         itagItem.setIsDrc(formatData.getBoolean("isDrc", false));
         itagItem.setLastModified(Long.parseLong(formatData.getString("lastModified", "-1")));
         itagItem.setXtags(formatData.getString("xtags"));
+
+        // The stream URL is bound to the IP address of the client that fetched the player
+        // response and to an expiry timestamp; both make YouTube answer HTTP 403 once they no
+        // longer hold. Expose them so that clients can tell a stale URL from a fresh one.
+        itagItem.setExpiryTimestampSeconds(
+                YoutubeStreamUrlUtils.getExpiryTimestampSeconds(streamUrl));
+        itagItem.setBoundIpAddress(
+                YoutubeStreamUrlUtils.getBoundIpAddress(streamUrl));
 
         if (streamType == StreamType.LIVE_STREAM || streamType == StreamType.POST_LIVE_STREAM) {
             itagItem.setTargetDurationSec(formatData.getInt("targetDurationSec"));
